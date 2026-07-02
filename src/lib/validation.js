@@ -153,3 +153,16 @@ export function validateFurniture(furniture) {
 
   return errors
 }
+
+/**
+ * Krok 5 - dane firmy do PDF. Nazwa warsztatu jest wymagana (trafia do
+ * nagłówka dokumentu); pozostałe pola są opcjonalne. Walidowane przy
+ * próbie wygenerowania PDF.
+ */
+export function validateCompany(company) {
+  const errors = {}
+  if (!company?.name || company.name.trim().length < 2) {
+    errors.name = 'Podaj nazwę warsztatu — pojawi się w nagłówku wyceny.'
+  }
+  return errors
+}

@@ -6,7 +6,7 @@ import StepClient from './steps/StepClient'
 import StepPricing from './steps/StepPricing'
 import StepFurniture from './steps/StepFurniture'
 import StepResult from './steps/StepResult'
-import StepPlaceholder from './steps/StepPlaceholder'
+import StepExport from './steps/StepExport'
 import { STEPS, TOTAL_STEPS } from './lib/steps'
 import {
   validateClient,
@@ -15,7 +15,7 @@ import {
 } from './lib/validation'
 
 function Wizard() {
-  const { formData } = useFormData()
+  const { formData, resetQuote } = useFormData()
   const [currentStep, setCurrentStep] = useState(1)
   const [maxReachedStep, setMaxReachedStep] = useState(1)
   const [errors, setErrors] = useState({})
@@ -57,6 +57,15 @@ function Wizard() {
     if (step <= maxReachedStep) goToStep(step)
   }
 
+  // "Nowa wycena": czyścimy dane klienta i projekt (cennik + firma zostają),
+  // wracamy na start kreatora.
+  const handleNewQuote = () => {
+    resetQuote()
+    setErrors({})
+    setCurrentStep(1)
+    setMaxReachedStep(1)
+  }
+
   const renderStep = () => {
     switch (currentStep) {
       case 1:
@@ -68,7 +77,7 @@ function Wizard() {
       case 4:
         return <StepResult />
       case 5:
-        return <StepPlaceholder title="Podsumowanie" />
+        return <StepExport onNewQuote={handleNewQuote} />
       default:
         return null
     }

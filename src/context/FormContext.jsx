@@ -1,12 +1,13 @@
-import { createContext, useContext, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { loadPersisted, savePricing, saveCompany } from '../utils/storage'
 
 /**
  * Centralny stan całego kreatora wyceny.
  *
- * Struktura jest celowo rozbita na sekcje odpowiadające krokom kreatora,
- * dzięki czemu w kolejnych krokach (3-5) łatwo dołożymy nowe pola bez
- * naruszania istniejących. Cały formularz żyje w pamięci przeglądarki -
- * brak backendu, brak bazy danych.
+ * Struktura jest rozbita na sekcje odpowiadające krokom kreatora.
+ * Cały formularz żyje w pamięci przeglądarki - brak backendu, brak bazy.
+ * Trwale (localStorage) zapamiętujemy tylko cennik (Krok 2) i dane
+ * firmy z logo (Krok 5) - reszta jest ulotna.
  */
 export const initialFormData = {
   // Krok 1 - Dane klienta
@@ -15,7 +16,7 @@ export const initialFormData = {
     address: '',
     phone: '',
   },
-  // Krok 2 - Cennik stolarza (stawki własne)
+  // Krok 2 - Cennik stolarza (stawki własne) — zapamiętywany trwale
   pricing: {
     melaminePerM2: '',
     lacqueredPerM2: '',
@@ -31,15 +32,41 @@ export const initialFormData = {
     countertop: { length: '', type: 'standard' },
     hardware: { frontType: 'mdf-mat', hingeCount: '' },
   },
-  // Kroki 4-5: wyliczenia liczone są na bieżąco z powyższych danych
-  calculation: {},
-  summary: {},
+  // Krok 5 - Dane firmy i logo (do PDF) — zapamiętywane trwale
+  company: {
+    name: '',
+    address: '',
+    phone: '',
+    nip: '',
+    logo: null, // data URL (PNG) lub null
+  },
+}
+
+// Sekcje, które przy "Nowej wycenie" i między sesjami zostają zachowane.
+const PERSISTED_SECTIONS = ['pricing', 'company']
+
+function buildInitialState() {
+  const persisted = loadPersisted()
+  return {
+    ...initialFormData,
+    pricing: { ...initialFormData.pricing, ...(persisted.pricing || {}) },
+    company: { ...initialFormData.company, ...(persisted.company || {}) },
+  }
 }
 
 const FormContext = createContext(null)
 
 export function FormProvider({ children }) {
-  const [formData, setFormData] = useState(initialFormData)
+  const [formData, setFormData] = useState(buildInitialState)
+
+  // Utrwalanie cennika i danych firmy przy każdej zmianie.
+  useEffect(() => {
+    savePricing(formData.pricing)
+  }, [formData.pricing])
+
+  useEffect(() => {
+    saveCompany(formData.company)
+  }, [formData.company])
 
   const value = useMemo(() => {
     /**
@@ -55,8 +82,7 @@ export function FormProvider({ children }) {
 
     /**
      * Aktualizuje zagnieżdżoną podsekcję (np. furniture.lowerCabinets),
-     * scalając pola bez naruszania pozostałych podsekcji. Używane w Kroku 3,
-     * gdzie stan mebli ma dwa poziomy zagnieżdżenia.
+     * scalając pola bez naruszania pozostałych podsekcji.
      */
     const updateNested = (section, subsection, patch) => {
       setFormData((prev) => ({
@@ -68,9 +94,22 @@ export function FormProvider({ children }) {
       }))
     }
 
-    const resetForm = () => setFormData(initialFormData)
+    /**
+     * "Nowa wycena": czyści dane klienta i konfigurację projektu,
+     * ale ZACHOWUJE cennik oraz dane firmy z logo (stolarz nie chce
+     * ich wpisywać za każdym razem).
+     */
+    const resetQuote = () => {
+      setFormData((prev) => {
+        const next = { ...initialFormData }
+        for (const section of PERSISTED_SECTIONS) {
+          next[section] = prev[section]
+        }
+        return next
+      })
+    }
 
-    return { formData, updateSection, updateNested, resetForm }
+    return { formData, updateSection, updateNested, resetQuote }
   }, [formData])
 
   return <FormContext.Provider value={value}>{children}</FormContext.Provider>
