@@ -23,8 +23,15 @@ export const initialFormData = {
     laborPerHour: '',
     hardwareMarkup: '',
   },
-  // Kroki 3-5 zostaną rozbudowane w kolejnych iteracjach
-  furniture: {},
+  // Krok 3 - Konfigurator projektu (meble kuchenne)
+  furniture: {
+    lowerCabinets: { qty: '', width: '', height: '', depth: '' },
+    upperCabinets: { qty: '', width: '', height: '', depth: '' },
+    tallCabinets: { qty: '', width: '', height: '', depth: '' },
+    countertop: { length: '', type: 'standard' },
+    hardware: { frontType: 'mdf-mat', hingeCount: '' },
+  },
+  // Kroki 4-5: wyliczenia liczone są na bieżąco z powyższych danych
   calculation: {},
   summary: {},
 }
@@ -46,9 +53,24 @@ export function FormProvider({ children }) {
       }))
     }
 
+    /**
+     * Aktualizuje zagnieżdżoną podsekcję (np. furniture.lowerCabinets),
+     * scalając pola bez naruszania pozostałych podsekcji. Używane w Kroku 3,
+     * gdzie stan mebli ma dwa poziomy zagnieżdżenia.
+     */
+    const updateNested = (section, subsection, patch) => {
+      setFormData((prev) => ({
+        ...prev,
+        [section]: {
+          ...prev[section],
+          [subsection]: { ...prev[section][subsection], ...patch },
+        },
+      }))
+    }
+
     const resetForm = () => setFormData(initialFormData)
 
-    return { formData, updateSection, resetForm }
+    return { formData, updateSection, updateNested, resetForm }
   }, [formData])
 
   return <FormContext.Provider value={value}>{children}</FormContext.Provider>

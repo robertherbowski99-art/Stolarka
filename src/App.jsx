@@ -4,9 +4,15 @@ import Stepper from './components/Stepper'
 import WizardNav from './components/WizardNav'
 import StepClient from './steps/StepClient'
 import StepPricing from './steps/StepPricing'
+import StepFurniture from './steps/StepFurniture'
+import StepResult from './steps/StepResult'
 import StepPlaceholder from './steps/StepPlaceholder'
 import { STEPS, TOTAL_STEPS } from './lib/steps'
-import { validateClient, validatePricing } from './lib/validation'
+import {
+  validateClient,
+  validatePricing,
+  validateFurniture,
+} from './lib/validation'
 
 function Wizard() {
   const { formData } = useFormData()
@@ -16,11 +22,11 @@ function Wizard() {
 
   const stepMeta = STEPS.find((s) => s.id === currentStep)
 
-  // Walidacja bieżącego kroku. Kroki 3-5 nie mają jeszcze pól,
-  // więc przechodzą bez błędów.
+  // Walidacja bieżącego kroku. Krok 4 (wynik) i 5 nie mają pól do walidacji.
   const validateCurrentStep = () => {
     if (currentStep === 1) return validateClient(formData.client)
     if (currentStep === 2) return validatePricing(formData.pricing)
+    if (currentStep === 3) return validateFurniture(formData.furniture)
     return {}
   }
 
@@ -58,9 +64,9 @@ function Wizard() {
       case 2:
         return <StepPricing errors={errors} />
       case 3:
-        return <StepPlaceholder title="Meble i wymiary" />
+        return <StepFurniture errors={errors} />
       case 4:
-        return <StepPlaceholder title="Wyliczenia" />
+        return <StepResult />
       case 5:
         return <StepPlaceholder title="Podsumowanie" />
       default:

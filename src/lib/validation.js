@@ -67,3 +67,89 @@ export function validatePricing(pricing) {
 
   return errors
 }
+
+// Liczba całkowita nieujemna (np. liczba sztuk, ilość zawiasów).
+function isNonNegativeInteger(value) {
+  if (value === '' || value === null || value === undefined) return false
+  const n = Number(String(value).replace(',', '.'))
+  return Number.isInteger(n) && n >= 0
+}
+
+function parseNum(value) {
+  if (value === '' || value === null || value === undefined) return NaN
+  return Number(String(value).replace(',', '.'))
+}
+
+// Sensowne zakresy wymiarów szafek (cm).
+const DIMENSION_RANGES = {
+  width: { min: 10, max: 300, label: 'Szerokość' },
+  height: { min: 10, max: 300, label: 'Wysokość' },
+  depth: { min: 10, max: 100, label: 'Głębokość' },
+}
+
+/**
+ * Waliduje jedną sekcję szafek. Jeśli liczba sztuk = 0, wymiary są
+ * ignorowane (nic nie liczymy). Jeśli sztuk > 0 — wymiary są wymagane
+ * i muszą mieścić się w rozsądnych zakresach.
+ */
+function validateCabinetSection(section, prefix, errors) {
+  const qtyRaw = section?.qty
+  if (qtyRaw !== '' && !isNonNegativeInteger(qtyRaw)) {
+    errors[`${prefix}_qty`] = 'Podaj liczbę sztuk (0 lub więcej).'
+    return
+  }
+
+  const qty = parseNum(qtyRaw)
+  if (!qty || qty <= 0) return // brak szafek w tej sekcji — pomijamy wymiary
+
+  for (const [field, range] of Object.entries(DIMENSION_RANGES)) {
+    const value = parseNum(section?.[field])
+    if (!Number.isFinite(value) || value <= 0) {
+      errors[`${prefix}_${field}`] = `Podaj ${range.label.toLowerCase()} (cm).`
+    } else if (value < range.min || value > range.max) {
+      errors[`${prefix}_${field}`] =
+        `${range.label}: zakres ${range.min}–${range.max} cm.`
+    }
+  }
+}
+
+/**
+ * Krok 3 - konfiguracja projektu. Zwraca płaski obiekt błędów z kluczami
+ * typu "lower_width", "countertop_length", "hardware_hingeCount".
+ */
+export function validateFurniture(furniture) {
+  const errors = {}
+
+  validateCabinetSection(furniture?.lowerCabinets, 'lower', errors)
+  validateCabinetSection(furniture?.upperCabinets, 'upper', errors)
+  validateCabinetSection(furniture?.tallCabinets, 'tall', errors)
+
+  // Blat — długość opcjonalna, ale jeśli podana, musi być dodatnia i sensowna.
+  const lengthRaw = furniture?.countertop?.length
+  if (lengthRaw !== '' && lengthRaw !== undefined) {
+    const length = parseNum(lengthRaw)
+    if (!Number.isFinite(length) || length < 0) {
+      errors.countertop_length = 'Podaj długość blatu (mb).'
+    } else if (length > 30) {
+      errors.countertop_length = 'Długość blatu: maksymalnie 30 mb.'
+    }
+  }
+
+  // Zawiasy — opcjonalne, ale jeśli podane, liczba całkowita nieujemna.
+  const hingeRaw = furniture?.hardware?.hingeCount
+  if (hingeRaw !== '' && hingeRaw !== undefined && !isNonNegativeInteger(hingeRaw)) {
+    errors.hardware_hingeCount = 'Podaj ilość zawiasów (0 lub więcej).'
+  }
+
+  // Musi istnieć cokolwiek do wyceny.
+  const anyCabinets = ['lowerCabinets', 'upperCabinets', 'tallCabinets'].some(
+    (k) => parseNum(furniture?.[k]?.qty) > 0,
+  )
+  const hasCountertop = parseNum(furniture?.countertop?.length) > 0
+  if (!anyCabinets && !hasCountertop) {
+    errors._form =
+      'Dodaj przynajmniej jedną szafkę lub blat, aby przejść do wyceny.'
+  }
+
+  return errors
+}
