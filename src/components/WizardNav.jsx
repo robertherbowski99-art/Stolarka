@@ -2,19 +2,20 @@ import { TOTAL_STEPS } from '../lib/steps'
 
 /**
  * Przyciski nawigacji "Wstecz" / "Dalej" na dole każdego kroku.
- * Na ostatnim kroku przycisk "Dalej" nie jest renderowany.
+ * Na ostatnim kroku przycisk "Dalej" nie jest renderowany (Krok 5 ma
+ * własne akcje: Generuj PDF / Nowa wycena).
  */
 export default function WizardNav({ currentStep, onBack, onNext }) {
   const isFirst = currentStep === 1
   const isLast = currentStep === TOTAL_STEPS
 
   return (
-    <div className="mt-8 flex items-center justify-between border-t border-stone-200 pt-6">
+    <div className="mt-8 flex items-center gap-3 border-t border-line pt-6">
       <button
         type="button"
         onClick={onBack}
         disabled={isFirst}
-        className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-stone-600 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
+        className="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-transparent px-5 py-3.5 text-sm font-semibold text-muted transition hover:border-neon-line hover:text-ink disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-line disabled:hover:text-muted"
       >
         <svg
           className="h-4 w-4"
@@ -35,7 +36,7 @@ export default function WizardNav({ currentStep, onBack, onNext }) {
         <button
           type="button"
           onClick={onNext}
-          className="inline-flex items-center gap-2 rounded-lg bg-wood-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-wood-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wood-600"
+          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-neon px-6 py-3.5 text-sm font-bold text-black transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon"
         >
           Dalej
           <svg

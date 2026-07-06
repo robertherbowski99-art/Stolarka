@@ -15,7 +15,7 @@ export default function SelectField({
     <div>
       <label htmlFor={id} className="form-label">
         {label}
-        {required && <span className="ml-0.5 text-wood-600">*</span>}
+        {required && <span className="ml-0.5 text-neon">*</span>}
       </label>
       <div className="relative">
         <select
@@ -30,12 +30,12 @@ export default function SelectField({
           }`}
         >
           {options.map((opt) => (
-            <option key={opt.value} value={opt.value}>
+            <option key={opt.value} value={opt.value} className="bg-field text-ink">
               {opt.label}
             </option>
           ))}
         </select>
-        <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-stone-400">
+        <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-muted">
           <svg
             className="h-5 w-5"
             viewBox="0 0 20 20"

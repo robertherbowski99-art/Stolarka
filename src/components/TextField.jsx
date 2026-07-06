@@ -17,7 +17,7 @@ export default function TextField({
     <div>
       <label htmlFor={id} className="form-label">
         {label}
-        {required && <span className="ml-0.5 text-wood-600">*</span>}
+        {required && <span className="ml-0.5 text-neon">*</span>}
       </label>
       <input
         id={id}

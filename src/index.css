@@ -2,33 +2,105 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Design tokens (dark mode + neonowa zieleń) — dostępne też jako zmienne CSS */
+:root {
+  --bg: #0c0c0c;
+  --bg2: #161616;
+  --bg3: #1e1e1e;
+  --card: #1a1a1a;
+  --field: #111111;
+  --border: #2a2a2a;
+  --green: #4ade80;
+  --green-bg: rgba(74, 222, 128, 0.1);
+  --green-border: rgba(74, 222, 128, 0.25);
+  --white: #f5f5f5;
+  --muted: #888888;
+  --muted2: #555555;
+  --red: #f87171;
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
   }
 
   body {
-    @apply bg-stone-100 text-stone-800 antialiased;
+    @apply bg-base text-ink antialiased;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.03em;
   }
 }
 
 @layer components {
+  /* Etykiety pól — uppercase, drobne, wyciszone */
   .form-label {
-    @apply mb-1.5 block text-sm font-medium text-stone-700;
+    @apply mb-1.5 block text-[0.78rem] font-semibold uppercase tracking-[0.06em] text-muted;
   }
 
+  /* Pola formularza */
   .form-input {
-    @apply w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 shadow-sm outline-none transition
-      placeholder:text-stone-400
-      focus:border-wood-500 focus:ring-2 focus:ring-wood-500/20;
+    @apply w-full rounded-[10px] border border-line bg-field px-4 py-3 text-base text-ink outline-none transition-colors
+      placeholder:text-muted2;
   }
-
+  .form-input:focus {
+    @apply border-neon;
+    box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.12);
+  }
   .form-input-error {
-    @apply border-red-400 focus:border-red-500 focus:ring-red-500/20;
+    @apply border-danger;
+  }
+  .form-input-error:focus {
+    box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.12);
   }
 
   .form-error {
-    @apply mt-1.5 text-sm text-red-600;
+    @apply mt-1.5 text-[0.78rem] font-medium text-danger;
+  }
+
+  /* Eyebrow nad nagłówkiem kroku */
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.08em] text-neon;
+  }
+
+  /* Karty */
+  .step-card {
+    @apply rounded-2xl border border-line bg-card p-6;
+  }
+  .section-card {
+    @apply rounded-2xl border border-line bg-base2 p-5 transition-colors hover:border-neon-hover;
+  }
+
+  /* Ikona sekcji w zielonym rounded square */
+  .section-icon {
+    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-neon-line bg-neon-soft text-lg;
+  }
+
+  /* Przyciski */
+  .btn-primary {
+    @apply inline-flex w-full items-center justify-center gap-2 rounded-xl bg-neon px-6 py-4 text-sm font-bold text-black transition
+      hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-transparent px-6 py-4 text-sm font-semibold text-muted transition
+      hover:border-neon-line hover:text-ink;
+  }
+}
+
+/* Przejście między krokami: fade + translateY */
+.step-enter {
+  animation: stepIn 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-enter {
+    animation: none;
+  }
+  .animate-pulse {
+    animation: none;
   }
 }

@@ -61,13 +61,13 @@ export default function StepExport({ onNewQuote }) {
   return (
     <div className="space-y-6">
       {/* Logo */}
-      <div className="rounded-xl border border-stone-200 bg-stone-50/60 p-5">
+      <div className="section-card">
         <LogoUpload logo={company.logo} onChange={setCompany('logo')} />
       </div>
 
       {/* Dane firmy */}
-      <div className="rounded-xl border border-stone-200 bg-stone-50/60 p-5">
-        <h3 className="mb-4 text-base font-semibold text-stone-800">
+      <div className="section-card">
+        <h3 className="mb-4 text-base font-bold text-ink">
           Dane warsztatu (nagłówek i stopka PDF)
         </h3>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -105,85 +105,76 @@ export default function StepExport({ onNewQuote }) {
             inputMode="numeric"
           />
         </div>
-        <p className="mt-3 text-xs text-stone-400">
+        <p className="mt-3 text-xs text-muted">
           Cennik oraz dane firmy z logo zapisujemy w tej przeglądarce — nie
           musisz wpisywać ich przy kolejnej wycenie.
         </p>
       </div>
 
       {/* Podgląd wyceny */}
-      <div className="rounded-xl border border-stone-200 bg-white p-5">
+      <div className="rounded-2xl border border-line bg-card p-5">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-base font-semibold text-stone-800">
-            Podgląd wyceny
-          </h3>
-          <span className="text-xs text-stone-400">
+          <h3 className="text-base font-bold text-ink">Podgląd wyceny</h3>
+          <span className="text-xs tabular-nums text-muted">
             Nr {quoteNumber} · {dateStr}
           </span>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="rounded-lg bg-stone-50 p-4">
-            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-wood-600">
+          <div className="rounded-xl border border-line bg-base2 p-4">
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-neon">
               Klient
             </p>
-            <p className="font-semibold text-stone-800">
-              {client.fullName || '—'}
-            </p>
+            <p className="font-semibold text-ink">{client.fullName || '—'}</p>
             {client.address && (
-              <p className="text-sm text-stone-500">{client.address}</p>
+              <p className="text-sm text-muted">{client.address}</p>
             )}
             {client.phone && (
-              <p className="text-sm text-stone-500">tel. {client.phone}</p>
+              <p className="text-sm text-muted">tel. {client.phone}</p>
             )}
           </div>
 
-          <div className="flex items-start gap-3 rounded-lg bg-stone-50 p-4">
+          <div className="flex items-start gap-3 rounded-xl border border-line bg-base2 p-4">
             {company.logo && (
               <img
                 src={company.logo}
                 alt="Logo"
-                className="h-12 w-12 shrink-0 object-contain"
+                className="h-12 w-12 shrink-0 rounded-lg bg-base3 object-contain p-1"
               />
             )}
             <div>
-              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-wood-600">
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-neon">
                 Warsztat
               </p>
-              <p className="font-semibold text-stone-800">
-                {company.name || '—'}
-              </p>
+              <p className="font-semibold text-ink">{company.name || '—'}</p>
               {company.address && (
-                <p className="text-sm text-stone-500">{company.address}</p>
+                <p className="text-sm text-muted">{company.address}</p>
               )}
               {company.phone && (
-                <p className="text-sm text-stone-500">tel. {company.phone}</p>
+                <p className="text-sm text-muted">tel. {company.phone}</p>
               )}
               {company.nip && (
-                <p className="text-sm text-stone-500">NIP: {company.nip}</p>
+                <p className="text-sm text-muted">NIP: {company.nip}</p>
               )}
             </div>
           </div>
         </div>
 
         {/* Mini-tabela kosztów */}
-        <div className="mt-4 overflow-x-auto rounded-lg border border-stone-200">
-          <table className="w-full min-w-[24rem] text-sm">
+        <div className="mt-4 overflow-x-auto rounded-xl border border-line">
+          <table className="w-full text-sm">
             <tbody>
               {quote.breakdown.map((item) => (
-                <tr
-                  key={item.key}
-                  className="border-b border-stone-100 last:border-0"
-                >
-                  <td className="px-3 py-2 text-stone-600">{item.label}</td>
-                  <td className="px-3 py-2 text-right font-medium tabular-nums text-stone-800">
+                <tr key={item.key} className="border-b border-line last:border-0">
+                  <td className="px-3 py-2 text-muted">{item.label}</td>
+                  <td className="px-3 py-2 text-right font-medium tabular-nums text-ink">
                     {formatPLN(item.amount)}
                   </td>
                 </tr>
               ))}
-              <tr className="bg-wood-50">
-                <td className="px-3 py-2.5 font-bold text-stone-900">SUMA netto</td>
-                <td className="px-3 py-2.5 text-right font-bold tabular-nums text-wood-800">
+              <tr className="bg-neon-soft">
+                <td className="px-3 py-2.5 font-extrabold text-ink">SUMA netto</td>
+                <td className="px-3 py-2.5 text-right font-extrabold tabular-nums text-neon">
                   {formatPLN(quote.netTotal)}
                 </td>
               </tr>
@@ -196,16 +187,20 @@ export default function StepExport({ onNewQuote }) {
           {quote.variants.map((v) => (
             <div
               key={v.key}
-              className={`rounded-lg border p-3 text-center ${
+              className={`rounded-xl border px-1.5 py-3 text-center ${
                 v.key === 'standard'
-                  ? 'border-wood-400 bg-wood-50'
-                  : 'border-stone-200'
+                  ? 'border-neon-line bg-neon-soft'
+                  : 'border-line bg-base2'
               }`}
             >
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-stone-500">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
                 {v.label}
               </p>
-              <p className="mt-0.5 text-sm font-bold tabular-nums text-stone-900">
+              <p
+                className={`mt-0.5 text-sm font-bold tabular-nums ${
+                  v.key === 'standard' ? 'text-neon' : 'text-ink'
+                }`}
+              >
                 {formatPLN(v.price)}
               </p>
             </div>
@@ -214,23 +209,23 @@ export default function StepExport({ onNewQuote }) {
       </div>
 
       {genError && (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
           {genError}
         </p>
       )}
 
       {/* Akcje */}
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex flex-col gap-3">
         <button
           type="button"
           onClick={handleGenerate}
           disabled={generating}
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-wood-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-wood-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn-primary text-base"
         >
           {generating ? (
             <>
               <svg
-                className="h-4 w-4 animate-spin"
+                className="h-5 w-5 animate-spin"
                 viewBox="0 0 24 24"
                 fill="none"
                 aria-hidden="true"
@@ -254,29 +249,13 @@ export default function StepExport({ onNewQuote }) {
             </>
           ) : (
             <>
-              <svg
-                className="h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <path d="M14 2v6h6M12 18v-6M9 15h6" />
-              </svg>
+              <span aria-hidden="true">📄</span>
               Generuj PDF
             </>
           )}
         </button>
 
-        <button
-          type="button"
-          onClick={onNewQuote}
-          className="inline-flex items-center justify-center gap-2 rounded-lg border border-stone-300 bg-white px-6 py-3 text-sm font-semibold text-stone-700 transition hover:bg-stone-50"
-        >
+        <button type="button" onClick={onNewQuote} className="btn-ghost w-full">
           <svg
             className="h-4 w-4"
             viewBox="0 0 24 24"

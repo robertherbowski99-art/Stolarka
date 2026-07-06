@@ -42,8 +42,8 @@ export default function LogoUpload({ logo, onChange }) {
       <span className="form-label">Logo warsztatu (.png, do 2 MB)</span>
 
       {logo ? (
-        <div className="flex items-center gap-4">
-          <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-stone-200 bg-white p-2">
+        <div className="flex items-center gap-4 rounded-2xl border border-neon-line bg-card p-4">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-base3 p-1.5">
             <img
               src={logo}
               alt="Podgląd logo"
@@ -54,14 +54,14 @@ export default function LogoUpload({ logo, onChange }) {
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="inline-flex items-center gap-2 rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-sm font-semibold text-stone-700 transition hover:bg-stone-50"
+              className="inline-flex items-center gap-2 rounded-lg border border-line bg-transparent px-3.5 py-2 text-sm font-semibold text-ink transition hover:border-neon-line"
             >
               Zmień logo
             </button>
             <button
               type="button"
               onClick={handleRemove}
-              className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+              className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold text-danger transition hover:bg-danger/10"
             >
               Usuń logo
             </button>
@@ -71,10 +71,10 @@ export default function LogoUpload({ logo, onChange }) {
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-stone-300 bg-stone-50 px-4 py-8 text-center transition hover:border-wood-400 hover:bg-wood-50/50"
+          className="flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line bg-card px-4 py-8 text-center transition hover:border-neon-line"
         >
           <svg
-            className="h-8 w-8 text-stone-400"
+            className="h-8 w-8 text-muted"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -86,10 +86,10 @@ export default function LogoUpload({ logo, onChange }) {
             <path d="M12 16V4M7 9l5-5 5 5" />
             <path d="M20 16v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3" />
           </svg>
-          <span className="text-sm font-semibold text-stone-700">
+          <span className="text-sm font-semibold text-ink">
             Kliknij, aby wgrać logo
           </span>
-          <span className="text-xs text-stone-400">Plik PNG, maksymalnie 2 MB</span>
+          <span className="text-xs text-muted">Plik PNG, maksymalnie 2 MB</span>
         </button>
       )}
 

@@ -17,7 +17,7 @@ export default function NumberField({
     <div>
       <label htmlFor={id} className="form-label">
         {label}
-        {required && <span className="ml-0.5 text-wood-600">*</span>}
+        {required && <span className="ml-0.5 text-neon">*</span>}
       </label>
       <div className="relative">
         <input
@@ -35,7 +35,7 @@ export default function NumberField({
           }`}
         />
         {suffix && (
-          <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-sm font-medium text-stone-400">
+          <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-sm font-medium text-muted">
             {suffix}
           </span>
         )}

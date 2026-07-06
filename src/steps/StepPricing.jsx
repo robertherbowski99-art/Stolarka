@@ -13,7 +13,7 @@ export default function StepPricing({ errors }) {
 
   return (
     <div className="space-y-5">
-      <p className="rounded-lg bg-wood-50 px-4 py-3 text-sm text-wood-800">
+      <p className="rounded-xl border border-neon-line bg-neon-soft px-4 py-3 text-sm text-ink/90">
         Wpisz swoje stawki jednorazowo — posłużą do automatycznych wyliczeń
         wyceny w kolejnych krokach.
       </p>

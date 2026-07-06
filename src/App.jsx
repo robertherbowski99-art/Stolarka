@@ -84,51 +84,42 @@ function Wizard() {
   }
 
   return (
-    <div className="min-h-screen bg-stone-100">
-      <header className="border-b border-stone-200 bg-white">
-        <div className="mx-auto flex max-w-4xl items-center gap-3 px-4 py-4 sm:px-6">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-wood-600 text-white shadow-sm">
-            <svg
-              className="h-6 w-6"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M3 21h18" />
-              <path d="M5 21V7l7-4 7 4v14" />
-              <path d="M9 21v-6h6v6" />
-            </svg>
+    <div className="min-h-screen bg-base">
+      {/* Topbar + pasek postępu (przyklejone u góry) */}
+      <div className="sticky top-0 z-20">
+        <header className="border-b border-line bg-base/90 backdrop-blur-lg">
+          <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3.5">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-neon-line bg-neon-soft text-lg">
+                🪵
+              </span>
+              <span className="text-lg font-extrabold tracking-tight">
+                Wycenomat<span className="ml-1 font-medium text-muted">Stolarza</span>
+              </span>
+            </div>
+            <span className="text-sm font-bold tabular-nums text-neon">
+              {currentStep} / {TOTAL_STEPS}
+            </span>
           </div>
-          <div>
-            <h1 className="text-lg font-bold leading-tight text-stone-900">
-              Wycenomat Stolarza
-            </h1>
-            <p className="text-xs text-stone-500">
-              Kalkulator wycen mebli na wymiar
-            </p>
+        </header>
+        <div className="border-b border-line bg-base/90 backdrop-blur-lg">
+          <div className="mx-auto max-w-3xl px-4">
+            <Stepper
+              currentStep={currentStep}
+              maxReachedStep={maxReachedStep}
+              onStepClick={handleStepClick}
+            />
           </div>
         </div>
-      </header>
+      </div>
 
-      <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
-        <div className="mb-8 rounded-xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
-          <Stepper
-            currentStep={currentStep}
-            maxReachedStep={maxReachedStep}
-            onStepClick={handleStepClick}
-          />
-        </div>
-
-        <section className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm sm:p-8">
+      <main className="mx-auto max-w-3xl px-4 py-6 sm:py-10">
+        <section key={currentStep} className="step-enter step-card">
           <div className="mb-6">
-            <p className="text-xs font-semibold uppercase tracking-wide text-wood-600">
-              Krok {currentStep} z {TOTAL_STEPS}
+            <p className="eyebrow">
+              Krok {currentStep} — {stepMeta?.short}
             </p>
-            <h2 className="mt-0.5 text-xl font-bold text-stone-900 sm:text-2xl">
+            <h2 className="mt-1 text-2xl font-extrabold text-ink sm:text-3xl">
               {stepMeta?.title}
             </h2>
           </div>
@@ -142,7 +133,7 @@ function Wizard() {
           />
         </section>
 
-        <footer className="mt-8 text-center text-xs text-stone-400">
+        <footer className="mt-8 text-center text-xs text-muted2">
           Wycenomat Stolarza — narzędzie dla warsztatów stolarskich
         </footer>
       </main>

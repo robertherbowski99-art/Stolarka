@@ -4,52 +4,13 @@ import NumberField from '../components/NumberField'
 import SelectField from '../components/SelectField'
 import { COUNTERTOP_TYPES, FRONT_TYPES } from '../utils/calculations'
 
-// Ikony sekcji (spójne z resztą aplikacji — stroke, wood-700).
-const IconStroke = ({ children }) => (
-  <svg
-    className="h-5 w-5"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    {children}
-  </svg>
-)
-
+// Ikony sekcji jako emoji (spójne z dark/neon design systemem).
 const icons = {
-  lower: (
-    <IconStroke>
-      <rect x="3" y="10" width="18" height="11" rx="1" />
-      <path d="M12 10v11M7 15h.01M17 15h.01" />
-    </IconStroke>
-  ),
-  upper: (
-    <IconStroke>
-      <rect x="3" y="3" width="18" height="8" rx="1" />
-      <path d="M12 3v8M7 7h.01M17 7h.01" />
-    </IconStroke>
-  ),
-  tall: (
-    <IconStroke>
-      <rect x="6" y="3" width="12" height="18" rx="1" />
-      <path d="M6 12h12M14 8h.01M14 16h.01" />
-    </IconStroke>
-  ),
-  countertop: (
-    <IconStroke>
-      <path d="M3 9h18M3 9l1.5-3h15L21 9M5 9v10M19 9v10M5 19h14" />
-    </IconStroke>
-  ),
-  hardware: (
-    <IconStroke>
-      <circle cx="12" cy="12" r="3" />
-      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" />
-    </IconStroke>
-  ),
+  lower: '🗄️',
+  upper: '🔲',
+  tall: '🚪',
+  countertop: '🪨',
+  hardware: '🔩',
 }
 
 /**
@@ -119,12 +80,12 @@ export default function StepFurniture({ errors }) {
   return (
     <div className="space-y-5">
       {errors._form && (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
           {errors._form}
         </p>
       )}
 
-      <p className="rounded-lg bg-wood-50 px-4 py-3 text-sm text-wood-800">
+      <p className="rounded-xl border border-neon-line bg-neon-soft px-4 py-3 text-sm text-ink/90">
         Podaj wspólne wymiary dla szafek w każdej sekcji. Sekcje bez sztuk
         (0 lub puste) są pomijane w wycenie.
       </p>
