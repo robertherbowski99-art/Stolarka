@@ -1,67 +1,101 @@
 import { useMemo } from 'react'
 import { useFormData } from '../context/FormContext'
-import { computeQuote, formatPLN } from '../utils/calculations'
+import { computeQuoteMulti, formatPLN } from '../utils/calculations'
 
 /**
- * Krok 4 - Wynik. Liczy rozbicie kosztów na bieżąco z danych
- * z Kroku 2 (cennik) i Kroku 3 (konfiguracja projektu).
+ * Tabela rozbicia kosztów dla jednego zestawu.
+ */
+function SetTable({ result }) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-line bg-card">
+      <table className="w-full min-w-[32rem] text-sm">
+        <thead>
+          <tr className="border-b border-line bg-base3 text-left">
+            <th className="px-4 py-3 font-semibold text-muted">Pozycja</th>
+            <th className="px-4 py-3 font-semibold text-muted">Wyliczenie</th>
+            <th className="px-4 py-3 text-right font-semibold text-muted">Kwota</th>
+          </tr>
+        </thead>
+        <tbody>
+          {result.breakdown.map((item) => (
+            <tr key={item.key} className="border-b border-line last:border-0">
+              <td className="px-4 py-3 font-medium text-ink">
+                {item.label}
+                {item.isCustom && (
+                  <span className="ml-2 rounded bg-neon-soft px-1.5 py-0.5 text-[10px] font-semibold uppercase text-neon">
+                    własna
+                  </span>
+                )}
+              </td>
+              <td className="px-4 py-3 text-muted">{item.detail}</td>
+              <td className="px-4 py-3 text-right font-medium tabular-nums text-ink">
+                {formatPLN(item.amount)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr className="border-t border-line bg-base3/60">
+            <td className="px-4 py-3 font-bold text-ink" colSpan={2}>
+              Suma zestawu
+            </td>
+            <td className="px-4 py-3 text-right font-bold tabular-nums text-ink">
+              {formatPLN(result.netTotal)}
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  )
+}
+
+/**
+ * Krok 4 - Wynik. Liczy rozbicie kosztów na bieżąco dla wszystkich zestawów
+ * i sumuje w SUMĘ CAŁKOWITĄ; 3 warianty liczone od sumy całkowitej.
  */
 export default function StepResult() {
   const { formData } = useFormData()
 
-  const { breakdown, netTotal, variants } = useMemo(
-    () => computeQuote(formData.pricing, formData.furniture),
-    [formData.pricing, formData.furniture],
+  const { sets, grandTotal, variants } = useMemo(
+    () => computeQuoteMulti(formData.pricing, formData.sets),
+    [formData.pricing, formData.sets],
   )
+
+  const multi = sets.length > 1
 
   return (
     <div className="space-y-8">
-      {/* Tabela rozbicia kosztów */}
-      <div>
-        <h3 className="mb-3 text-base font-bold text-ink">
-          Szczegółowe rozbicie kosztów
-        </h3>
-        <div className="overflow-x-auto rounded-xl border border-line bg-card">
-          <table className="w-full min-w-[32rem] text-sm">
-            <thead>
-              <tr className="border-b border-line bg-base3 text-left">
-                <th className="px-4 py-3 font-semibold text-muted">Pozycja</th>
-                <th className="px-4 py-3 font-semibold text-muted">Wyliczenie</th>
-                <th className="px-4 py-3 text-right font-semibold text-muted">
-                  Kwota
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {breakdown.map((item) => (
-                <tr key={item.key} className="border-b border-line last:border-0">
-                  <td className="px-4 py-3 font-medium text-ink">{item.label}</td>
-                  <td className="px-4 py-3 text-muted">{item.detail}</td>
-                  <td className="px-4 py-3 text-right font-medium tabular-nums text-ink">
-                    {formatPLN(item.amount)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr className="border-t border-neon-line bg-neon-soft">
-                <td className="px-4 py-4 text-lg font-extrabold text-ink" colSpan={2}>
-                  SUMA netto
-                </td>
-                <td className="px-4 py-4 text-right text-lg font-extrabold tabular-nums text-neon">
-                  {formatPLN(netTotal)}
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-        <p className="mt-2 text-xs text-muted2">
-          Wartości materiałów, obrzeża, blatu, okuć i robocizny są szacunkowe
-          (orientacyjne) — służą jako punkt wyjścia do wyceny.
-        </p>
+      {/* Rozbicie per zestaw */}
+      <div className="space-y-6">
+        {sets.map((result, i) => (
+          <div key={result.id}>
+            <div className="mb-3 flex items-center gap-2">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-neon-line bg-neon-soft text-xs font-bold text-neon">
+                {i + 1}
+              </span>
+              <h3 className="text-base font-bold text-ink">{result.name}</h3>
+            </div>
+            <SetTable result={result} />
+          </div>
+        ))}
       </div>
 
-      {/* 3 warianty cenowe */}
+      {/* Suma całkowita */}
+      <div className="flex items-center justify-between rounded-2xl border border-neon-line bg-neon-soft px-5 py-4">
+        <span className="text-lg font-extrabold text-ink">
+          {multi ? 'SUMA CAŁKOWITA' : 'SUMA netto'}
+        </span>
+        <span className="text-2xl font-extrabold tabular-nums text-neon">
+          {formatPLN(grandTotal)}
+        </span>
+      </div>
+
+      <p className="text-xs text-muted2">
+        Wartości materiałów, obrzeża, blatu, okuć i robocizny są szacunkowe
+        (orientacyjne). Własne pozycje kosztowe wliczane są w całości.
+      </p>
+
+      {/* 3 warianty cenowe (od sumy całkowitej) */}
       <div>
         <h3 className="mb-3 text-base font-bold text-ink">3 warianty cenowe</h3>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -98,10 +132,7 @@ export default function StepResult() {
 
                 <ul className="mt-auto space-y-1.5">
                   {v.features.map((feature, i) => (
-                    <li
-                      key={i}
-                      className="flex items-start gap-2 text-xs text-muted"
-                    >
+                    <li key={i} className="flex items-start gap-2 text-xs text-muted">
                       <svg
                         className="mt-0.5 h-3.5 w-3.5 shrink-0 text-neon"
                         viewBox="0 0 20 20"

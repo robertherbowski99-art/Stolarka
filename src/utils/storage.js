@@ -2,13 +2,28 @@
  * Trwałe przechowywanie w localStorage.
  *
  * Zapamiętujemy WYŁĄCZNIE dane, których stolarz nie chce wpisywać przy
- * każdej wycenie: cennik (Krok 2) oraz dane firmy wraz z logo (Krok 5).
+ * każdej wycenie:
+ *  - profile cennika (3 zestawy stawek) pod kluczami cennik_ekonomiczny /
+ *    cennik_standard / cennik_premium oraz aktywny profil,
+ *  - dane firmy wraz z logo (Krok 5).
  * Dane klienta i konfiguracja projektu NIE są zapisywane trwale.
  */
 
 const KEYS = {
-  pricing: 'wycenomat.pricing',
   company: 'wycenomat.company',
+  activeProfile: 'wycenomat.activeProfile',
+  legacyPricing: 'wycenomat.pricing', // starszy, pojedynczy cennik (migracja)
+}
+
+// Klucze profili cennika wymagane przez specyfikację.
+export const PROFILE_KEYS = {
+  ekonomiczny: 'cennik_ekonomiczny',
+  standard: 'cennik_standard',
+  premium: 'cennik_premium',
+}
+
+function hasStorage() {
+  return typeof window !== 'undefined' && !!window.localStorage
 }
 
 function safeParse(raw) {
@@ -20,33 +35,18 @@ function safeParse(raw) {
   }
 }
 
-// Wczytuje zapamiętane sekcje. Zwraca { pricing?, company? } — tylko te,
-// które faktycznie istnieją i są poprawne.
-export function loadPersisted() {
-  if (typeof window === 'undefined' || !window.localStorage) return {}
-  const result = {}
-  const pricing = safeParse(localStorage.getItem(KEYS.pricing))
-  const company = safeParse(localStorage.getItem(KEYS.company))
-  if (pricing && typeof pricing === 'object') result.pricing = pricing
-  if (company && typeof company === 'object') result.company = company
-  return result
-}
+// --- Dane firmy ---
 
-// Zapisuje cennik. Logo bywa duże (base64) — dlatego rozdzielamy klucze,
-// aby ewentualny błąd limitu przy company nie kasował cennika.
-export function savePricing(pricing) {
-  if (typeof window === 'undefined' || !window.localStorage) return
-  try {
-    localStorage.setItem(KEYS.pricing, JSON.stringify(pricing))
-  } catch (e) {
-    console.warn('Nie udało się zapisać cennika w localStorage:', e)
-  }
+export function loadCompany() {
+  if (!hasStorage()) return null
+  const company = safeParse(localStorage.getItem(KEYS.company))
+  return company && typeof company === 'object' ? company : null
 }
 
 // Zapisuje dane firmy (z logo). W razie przekroczenia limitu localStorage
 // (duże logo) próbujemy zapisać dane bez logo, żeby nie stracić reszty.
 export function saveCompany(company) {
-  if (typeof window === 'undefined' || !window.localStorage) return
+  if (!hasStorage()) return
   try {
     localStorage.setItem(KEYS.company, JSON.stringify(company))
   } catch (e) {
@@ -57,4 +57,50 @@ export function saveCompany(company) {
       /* ignorujemy — pamięć nadal działa w bieżącej sesji */
     }
   }
+}
+
+// --- Profile cennika ---
+
+// Wczytuje wszystkie profile. Zwraca { ekonomiczny, standard, premium }
+// gdzie każdy to { name, rates } lub null, jeśli nie zapisano.
+export function loadProfiles() {
+  if (!hasStorage()) return {}
+  const result = {}
+  for (const [key, storageKey] of Object.entries(PROFILE_KEYS)) {
+    const parsed = safeParse(localStorage.getItem(storageKey))
+    result[key] = parsed && typeof parsed === 'object' ? parsed : null
+  }
+  return result
+}
+
+export function saveProfile(key, profile) {
+  if (!hasStorage() || !PROFILE_KEYS[key]) return
+  try {
+    localStorage.setItem(PROFILE_KEYS[key], JSON.stringify(profile))
+  } catch (e) {
+    console.warn(`Nie udało się zapisać profilu cennika "${key}":`, e)
+  }
+}
+
+export function loadActiveProfile() {
+  if (!hasStorage()) return null
+  const value = localStorage.getItem(KEYS.activeProfile)
+  return value && PROFILE_KEYS[value] ? value : null
+}
+
+export function saveActiveProfile(key) {
+  if (!hasStorage() || !PROFILE_KEYS[key]) return
+  try {
+    localStorage.setItem(KEYS.activeProfile, key)
+  } catch {
+    /* ignorujemy */
+  }
+}
+
+// Starszy pojedynczy cennik — używany tylko do jednorazowej migracji
+// do profilu "Standard", jeśli profile nie istnieją.
+export function loadLegacyPricing() {
+  if (!hasStorage()) return null
+  const parsed = safeParse(localStorage.getItem(KEYS.legacyPricing))
+  return parsed && typeof parsed === 'object' ? parsed : null
 }

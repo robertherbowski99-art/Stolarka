@@ -32,10 +32,22 @@ npm run preview   # lokalny podgląd builda
 Aplikacja to kreator (wizard) z **5 krokami** i stepperem u góry:
 
 1. **Dane klienta** — imię i nazwisko, adres, telefon (walidacja formatu PL)
-2. **Cennik stolarza** — stawki własne używane do wyliczeń w kroku 4
-3. **Konfigurator projektu** — szafki (dolne/górne/wysokie), blat, okucia i fronty
-4. **Wynik** — tabela rozbicia kosztów + 3 warianty cenowe (Eko / Standard / Premium)
+2. **Cennik stolarza** — 3 profile stawek (Ekonomiczny / Standard / Premium),
+   przełączane i zapamiętywane osobno w localStorage
+3. **Konfigurator projektu** — wiele zestawów mebli (pomieszczeń) w jednej
+   wycenie; każdy z szafkami, blatem, okuciami oraz własnymi pozycjami kosztowymi
+4. **Wynik** — rozbicie kosztów per zestaw, SUMA CAŁKOWITA + 3 warianty cenowe
 5. **Export PDF** — logo, dane firmy, podgląd i generowanie dokumentu wyceny (PDF)
+
+### Rozszerzenia (Krok 2 i 3)
+
+- **Profile cenników** — 3 niezależne zestawy stawek pod kluczami
+  `cennik_ekonomiczny` / `cennik_standard` / `cennik_premium`; aktywny profil
+  (domyślnie Standard) zasila wyliczenia. Nazwy profili są edytowalne.
+- **Własne pozycje kosztowe** — do 10 dodatkowych pozycji per zestaw
+  (nazwa + kwota), wliczane do sumy i wszystkich 3 wariantów.
+- **Multi-element** — dowolna liczba nazwanych zestawów; w Kroku 4 i w PDF
+  każdy zestaw to osobna sekcja, a warianty liczone są od sumy całkowitej.
 
 Nawigacja między wszystkimi krokami działa w pełni (przyciski „Wstecz” /
 „Dalej” oraz klikalny stepper dla odwiedzonych kroków). Walidacja blokuje

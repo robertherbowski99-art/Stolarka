@@ -11,7 +11,7 @@ import { STEPS, TOTAL_STEPS } from './lib/steps'
 import {
   validateClient,
   validatePricing,
-  validateFurniture,
+  validateSets,
 } from './lib/validation'
 
 function Wizard() {
@@ -26,7 +26,7 @@ function Wizard() {
   const validateCurrentStep = () => {
     if (currentStep === 1) return validateClient(formData.client)
     if (currentStep === 2) return validatePricing(formData.pricing)
-    if (currentStep === 3) return validateFurniture(formData.furniture)
+    if (currentStep === 3) return validateSets(formData.sets)
     return {}
   }
 

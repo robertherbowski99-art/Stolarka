@@ -236,6 +236,54 @@ export function computeQuote(pricing, furniture) {
   return { breakdown, netTotal, variants }
 }
 
+/**
+ * Wycena pojedynczego zestawu mebli = standardowe rozbicie (computeQuote)
+ * + własne pozycje kosztowe (customItems) dodane jako osobne wiersze.
+ * Nie modyfikuje computeQuote — buduje na jego wyniku.
+ */
+export function computeSetQuote(pricing, set) {
+  const base = computeQuote(pricing, set)
+
+  const customItems = Array.isArray(set?.customItems) ? set.customItems : []
+  const customRows = customItems
+    .filter((it) => (it?.name && it.name.trim()) || num(it?.amount) > 0)
+    .map((it, i) => ({
+      key: `custom-${it.id ?? i}`,
+      label: it.name?.trim() || 'Pozycja własna',
+      detail: 'pozycja własna',
+      amount: num(it.amount),
+      isCustom: true,
+    }))
+
+  const breakdown = [...base.breakdown, ...customRows]
+  const netTotal = breakdown.reduce((sum, item) => sum + item.amount, 0)
+  return { breakdown, netTotal }
+}
+
+/**
+ * Wycena całej oferty złożonej z wielu zestawów.
+ * Zwraca rozbicie per zestaw, sumę całkowitą oraz 3 warianty cenowe
+ * liczone od sumy całkowitej (te same mnożniki co dotychczas).
+ */
+export function computeQuoteMulti(pricing, sets) {
+  const list = Array.isArray(sets) ? sets : []
+
+  const setResults = list.map((set) => {
+    const { breakdown, netTotal } = computeSetQuote(pricing, set)
+    return {
+      id: set?.id,
+      name: (set?.name && set.name.trim()) || 'Zestaw',
+      breakdown,
+      netTotal,
+    }
+  })
+
+  const grandTotal = setResults.reduce((sum, r) => sum + r.netTotal, 0)
+  const variants = VARIANTS.map((v) => ({ ...v, price: grandTotal * v.multiplier }))
+
+  return { sets: setResults, grandTotal, variants }
+}
+
 // --- pomocnicze wewnętrzne ---
 
 function readCabinet(section) {

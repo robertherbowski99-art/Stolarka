@@ -155,6 +155,76 @@ export function validateFurniture(furniture) {
 }
 
 /**
+ * Waliduje jeden zestaw mebli. Błędy są prefiksowane identyfikatorem
+ * zestawu, aby nie kolidowały między zestawami:
+ * np. "set-abc_lower_qty", "set-abc_custom_item-1_amount".
+ * Zwraca true, jeśli zestaw zawiera cokolwiek do wyceny.
+ */
+function validateSet(set, errors) {
+  const p = set?.id
+  validateCabinetSection(set?.lowerCabinets, `${p}_lower`, errors)
+  validateCabinetSection(set?.upperCabinets, `${p}_upper`, errors)
+  validateCabinetSection(set?.tallCabinets, `${p}_tall`, errors)
+
+  // Blat
+  const lengthRaw = set?.countertop?.length
+  if (lengthRaw !== '' && lengthRaw !== undefined) {
+    const length = parseNum(lengthRaw)
+    if (!Number.isFinite(length) || length < 0) {
+      errors[`${p}_countertop_length`] = 'Podaj długość blatu (mb).'
+    } else if (length > 30) {
+      errors[`${p}_countertop_length`] = 'Długość blatu: maksymalnie 30 mb.'
+    }
+  }
+
+  // Zawiasy
+  const hingeRaw = set?.hardware?.hingeCount
+  if (hingeRaw !== '' && hingeRaw !== undefined && !isNonNegativeInteger(hingeRaw)) {
+    errors[`${p}_hardware_hingeCount`] = 'Podaj ilość zawiasów (0 lub więcej).'
+  }
+
+  // Własne pozycje kosztowe — jeśli dodano wiersz, wymagamy nazwy i kwoty > 0.
+  let hasValidCustom = false
+  const customItems = Array.isArray(set?.customItems) ? set.customItems : []
+  for (const it of customItems) {
+    const hasName = !!(it?.name && it.name.trim())
+    const amount = parseNum(it?.amount)
+    const amountOk = Number.isFinite(amount) && amount > 0
+    if (!hasName) errors[`${p}_custom_${it.id}_name`] = 'Podaj nazwę pozycji.'
+    if (!amountOk) errors[`${p}_custom_${it.id}_amount`] = 'Podaj dodatnią kwotę (PLN).'
+    if (hasName && amountOk) hasValidCustom = true
+  }
+
+  const anyCabinets = ['lowerCabinets', 'upperCabinets', 'tallCabinets'].some(
+    (k) => parseNum(set?.[k]?.qty) > 0,
+  )
+  const hasCountertop = parseNum(set?.countertop?.length) > 0
+  return anyCabinets || hasCountertop || hasValidCustom
+}
+
+/**
+ * Krok 3 - wiele zestawów mebli. Zwraca płaski obiekt błędów z kluczami
+ * prefiksowanymi identyfikatorem zestawu, oraz "_form" gdy cała wycena
+ * jest pusta.
+ */
+export function validateSets(sets) {
+  const errors = {}
+  const list = Array.isArray(sets) ? sets : []
+
+  let anyContent = false
+  for (const set of list) {
+    if (validateSet(set, errors)) anyContent = true
+  }
+
+  if (!anyContent) {
+    errors._form =
+      'Dodaj przynajmniej jedną szafkę, blat lub własną pozycję, aby przejść do wyceny.'
+  }
+
+  return errors
+}
+
+/**
  * Krok 5 - dane firmy do PDF. Nazwa warsztatu jest wymagana (trafia do
  * nagłówka dokumentu); pozostałe pola są opcjonalne. Walidowane przy
  * próbie wygenerowania PDF.

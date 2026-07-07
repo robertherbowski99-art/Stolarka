@@ -1,21 +1,65 @@
 import { useFormData } from '../context/FormContext'
 import NumberField from '../components/NumberField'
 
+const PROFILE_ORDER = ['ekonomiczny', 'standard', 'premium']
+
 /**
- * Krok 2 - Cennik stolarza.
- * Stawki własne wpisywane raz, wykorzystywane do wyliczeń w Kroku 4.
+ * Krok 2 - Cennik stolarza z 3 profilami (Funkcja 1).
+ * Każdy profil ma osobny zestaw stawek zapamiętany w localStorage.
+ * Przełączenie profilu natychmiast ładuje jego stawki do formularza.
  */
 export default function StepPricing({ errors }) {
-  const { formData, updateSection } = useFormData()
-  const { pricing } = formData
+  const { formData, updatePricingRate, switchProfile, renameActiveProfile } =
+    useFormData()
+  const { pricing, profiles, activeProfile } = formData
 
-  const setField = (field) => (value) => updateSection('pricing', { [field]: value })
+  const setField = (field) => (value) => updatePricingRate(field, value)
 
   return (
     <div className="space-y-5">
+      {/* Przełącznik profili cennika */}
+      <div>
+        <span className="form-label">Profil cennika</span>
+        <div className="grid grid-cols-3 gap-2">
+          {PROFILE_ORDER.map((key) => {
+            const isActive = key === activeProfile
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => switchProfile(key)}
+                aria-pressed={isActive}
+                className={`truncate rounded-xl border px-2 py-2.5 text-[13px] font-semibold leading-tight transition ${
+                  isActive
+                    ? 'border-neon-line bg-neon-soft text-neon'
+                    : 'border-line bg-base2 text-muted hover:border-neon-hover hover:text-ink'
+                }`}
+              >
+                {profiles[key].name}
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Edytowalna nazwa aktywnego profilu */}
+        <div className="mt-3">
+          <label htmlFor="profile-name" className="form-label">
+            Nazwa aktywnego profilu
+          </label>
+          <input
+            id="profile-name"
+            type="text"
+            value={profiles[activeProfile].name}
+            onChange={(e) => renameActiveProfile(e.target.value)}
+            placeholder="np. Ekonomiczny"
+            className="form-input"
+          />
+        </div>
+      </div>
+
       <p className="rounded-xl border border-neon-line bg-neon-soft px-4 py-3 text-sm text-ink/90">
-        Wpisz swoje stawki jednorazowo — posłużą do automatycznych wyliczeń
-        wyceny w kolejnych krokach.
+        Stawki zapisują się osobno dla każdego profilu — przełączanie nie
+        wymaga ponownego wpisywania. Aktywny profil zasila wyliczenia w Kroku 4.
       </p>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">

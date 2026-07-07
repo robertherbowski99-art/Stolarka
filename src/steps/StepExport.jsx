@@ -3,7 +3,7 @@ import { useFormData } from '../context/FormContext'
 import TextField from '../components/TextField'
 import LogoUpload from '../components/LogoUpload'
 import PdfDocument from '../components/PdfDocument'
-import { computeQuote, formatPLN } from '../utils/calculations'
+import { computeQuoteMulti, formatPLN } from '../utils/calculations'
 import { validateCompany } from '../lib/validation'
 import {
   generatePdf,
@@ -30,8 +30,8 @@ export default function StepExport({ onNewQuote }) {
   const dateStr = formatDatePl(issueDate)
 
   const quote = useMemo(
-    () => computeQuote(formData.pricing, formData.furniture),
-    [formData.pricing, formData.furniture],
+    () => computeQuoteMulti(formData.pricing, formData.sets),
+    [formData.pricing, formData.sets],
   )
 
   const setCompany = (field) => (value) => updateSection('company', { [field]: value })
@@ -160,22 +160,27 @@ export default function StepExport({ onNewQuote }) {
           </div>
         </div>
 
-        {/* Mini-tabela kosztów */}
+        {/* Mini-tabela: podsumowanie per zestaw + suma całkowita */}
         <div className="mt-4 overflow-x-auto rounded-xl border border-line">
           <table className="w-full text-sm">
             <tbody>
-              {quote.breakdown.map((item) => (
-                <tr key={item.key} className="border-b border-line last:border-0">
-                  <td className="px-3 py-2 text-muted">{item.label}</td>
+              {quote.sets.map((s, i) => (
+                <tr key={s.id} className="border-b border-line last:border-0">
+                  <td className="px-3 py-2 text-muted">
+                    <span className="mr-1.5 text-muted2">{i + 1}.</span>
+                    {s.name}
+                  </td>
                   <td className="px-3 py-2 text-right font-medium tabular-nums text-ink">
-                    {formatPLN(item.amount)}
+                    {formatPLN(s.netTotal)}
                   </td>
                 </tr>
               ))}
               <tr className="bg-neon-soft">
-                <td className="px-3 py-2.5 font-extrabold text-ink">SUMA netto</td>
+                <td className="px-3 py-2.5 font-extrabold text-ink">
+                  {quote.sets.length > 1 ? 'SUMA CAŁKOWITA' : 'SUMA netto'}
+                </td>
                 <td className="px-3 py-2.5 text-right font-extrabold tabular-nums text-neon">
-                  {formatPLN(quote.netTotal)}
+                  {formatPLN(quote.grandTotal)}
                 </td>
               </tr>
             </tbody>

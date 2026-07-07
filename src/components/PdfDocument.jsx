@@ -22,7 +22,8 @@ const PdfDocument = forwardRef(function PdfDocument(
   { company, client, quote, quoteNumber, dateStr },
   ref,
 ) {
-  const { breakdown, netTotal, variants } = quote
+  const { sets, grandTotal, variants } = quote
+  const multi = sets.length > 1
 
   return (
     <div
@@ -138,90 +139,134 @@ const PdfDocument = forwardRef(function PdfDocument(
         {client.phone && <div style={{ color: C.gray }}>tel. {client.phone}</div>}
       </div>
 
-      {/* Tabela rozbicia kosztów */}
-      <div
-        style={{
-          fontSize: '13px',
-          fontWeight: 700,
-          marginBottom: '8px',
-          color: C.ink,
-        }}
-      >
-        Szczegółowe rozbicie kosztów
-      </div>
-      <table
-        style={{
-          width: '100%',
-          borderCollapse: 'collapse',
-          fontSize: '12px',
-        }}
-      >
-        <thead>
-          <tr style={{ background: C.woodDark, color: '#ffffff' }}>
-            <th style={{ textAlign: 'left', padding: '8px 12px', fontWeight: 600 }}>
-              Pozycja
-            </th>
-            <th style={{ textAlign: 'left', padding: '8px 12px', fontWeight: 600 }}>
-              Wyliczenie
-            </th>
-            <th style={{ textAlign: 'right', padding: '8px 12px', fontWeight: 600 }}>
-              Kwota
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {breakdown.map((item, i) => (
-            <tr
-              key={item.key}
-              style={{
-                background: i % 2 === 1 ? C.rowAlt : '#ffffff',
-                borderBottom: `1px solid ${C.border}`,
-              }}
-            >
-              <td style={{ padding: '8px 12px', fontWeight: 600 }}>{item.label}</td>
-              <td style={{ padding: '8px 12px', color: C.gray }}>{item.detail}</td>
-              <td
+      {/* Rozbicie kosztów — osobna sekcja per zestaw */}
+      {sets.map((set, si) => (
+        <div key={set.id ?? si} style={{ marginBottom: '20px' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              marginBottom: '8px',
+            }}
+          >
+            {multi && (
+              <span
                 style={{
-                  padding: '8px 12px',
-                  textAlign: 'right',
-                  fontWeight: 600,
-                  whiteSpace: 'nowrap',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: '20px',
+                  height: '20px',
+                  borderRadius: '5px',
+                  background: C.woodDark,
+                  color: '#fff',
+                  fontSize: '11px',
+                  fontWeight: 700,
                 }}
               >
-                {formatPLN(item.amount)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-        <tfoot>
-          <tr style={{ background: C.woodLight }}>
-            <td
-              colSpan={2}
-              style={{
-                padding: '11px 12px',
-                fontWeight: 700,
-                fontSize: '14px',
-                borderTop: `2px solid ${C.wood}`,
-              }}
-            >
-              SUMA netto
-            </td>
-            <td
-              style={{
-                padding: '11px 12px',
-                textAlign: 'right',
-                fontWeight: 700,
-                fontSize: '14px',
-                color: C.woodDark,
-                borderTop: `2px solid ${C.wood}`,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {formatPLN(netTotal)}
-            </td>
-          </tr>
-        </tfoot>
-      </table>
+                {si + 1}
+              </span>
+            )}
+            <span style={{ fontSize: '14px', fontWeight: 700, color: C.ink }}>
+              {set.name}
+            </span>
+          </div>
+          <table
+            style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}
+          >
+            <thead>
+              <tr style={{ background: C.woodDark, color: '#ffffff' }}>
+                <th style={{ textAlign: 'left', padding: '8px 12px', fontWeight: 600 }}>
+                  Pozycja
+                </th>
+                <th style={{ textAlign: 'left', padding: '8px 12px', fontWeight: 600 }}>
+                  Wyliczenie
+                </th>
+                <th style={{ textAlign: 'right', padding: '8px 12px', fontWeight: 600 }}>
+                  Kwota
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {set.breakdown.map((item, i) => (
+                <tr
+                  key={item.key}
+                  style={{
+                    background: i % 2 === 1 ? C.rowAlt : '#ffffff',
+                    borderBottom: `1px solid ${C.border}`,
+                  }}
+                >
+                  <td style={{ padding: '8px 12px', fontWeight: 600 }}>
+                    {item.label}
+                  </td>
+                  <td style={{ padding: '8px 12px', color: C.gray }}>
+                    {item.detail}
+                  </td>
+                  <td
+                    style={{
+                      padding: '8px 12px',
+                      textAlign: 'right',
+                      fontWeight: 600,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {formatPLN(item.amount)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr style={{ background: C.woodLight }}>
+                <td
+                  colSpan={2}
+                  style={{
+                    padding: '9px 12px',
+                    fontWeight: 700,
+                    fontSize: '13px',
+                    borderTop: `1.5px solid ${C.wood}`,
+                  }}
+                >
+                  Suma zestawu
+                </td>
+                <td
+                  style={{
+                    padding: '9px 12px',
+                    textAlign: 'right',
+                    fontWeight: 700,
+                    fontSize: '13px',
+                    color: C.woodDark,
+                    borderTop: `1.5px solid ${C.wood}`,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {formatPLN(set.netTotal)}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      ))}
+
+      {/* Suma całkowita */}
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          background: C.woodDark,
+          color: '#fff',
+          borderRadius: '8px',
+          padding: '12px 18px',
+        }}
+      >
+        <span style={{ fontSize: '15px', fontWeight: 700 }}>
+          {multi ? 'SUMA CAŁKOWITA' : 'SUMA netto'}
+        </span>
+        <span style={{ fontSize: '18px', fontWeight: 800, whiteSpace: 'nowrap' }}>
+          {formatPLN(grandTotal)}
+        </span>
+      </div>
 
       {/* Warianty cenowe */}
       <div
